@@ -37,14 +37,20 @@ There is no Mac in that transcript, no exported `.plist`, and no relay server. T
 
 ## Get started
 
-I publish each build as a [GitHub release](https://github.com/z-alexanderr/iDK/releases). Download the tarball and its checksum, extract it anywhere, and run it in place; there is nothing to install system-wide.
+One command installs the pinned release and runs setup:
 
 ```sh
-gh release download v0.5.1-no-mac-preview -R z-alexanderr/iDK \
-  -p "imessage-cli-linux-x86_64-*.tar.gz*" -D ~/Downloads
-cd ~/Downloads && sha256sum -c imessage-cli-linux-x86_64-v0.5.1-no-mac-preview.tar.gz.sha256
-mkdir -p ~/idk && tar -xzf imessage-cli-linux-x86_64-v0.5.1-no-mac-preview.tar.gz -C ~/idk
-cd ~/idk && ./imessage doctor
+curl -fsSL https://raw.githubusercontent.com/z-alexanderr/iDK/main/setup.sh | bash
+```
+
+That downloads the ~37 MB release, checks it against a SHA-256 pinned in the script, unpacks into `~/.local/share/idk`, and runs `imessage setup`. It preflights your system first — Linux, x86_64, Python 3.10+, `venv`, `curl`, `tar`, `7z` — and stops before downloading anything if something's missing.
+
+**Setup does not sign in.** It generates your device identity and provisions local authentication, then stops. Run `imessage login` yourself afterwards, in your own terminal, so your password and 2FA code never touch a script.
+
+```sh
+cd ~/.local/share/idk
+./imessage login
+./imessage handles
 ```
 
 You’ll need **x86_64 Linux with glibc 2.39+** (Ubuntu 24.04 baseline), **Python 3.10+** with `venv`, and the libraries below. Windows users can run an x86_64 Linux distribution under WSL2; native Windows, macOS and ARM Linux executables aren’t included.
@@ -54,6 +60,36 @@ sudo apt update
 sudo apt install python3 python3-venv libatomic1 libgcc-s1 zlib1g curl p7zip-full ca-certificates
 ```
 
+<details>
+<summary>Options: a different directory, profile, or version</summary>
+
+```sh
+IDK_DIR=~/apps/idk curl -fsSL https://raw.githubusercontent.com/z-alexanderr/iDK/main/setup.sh | bash
+IDK_PROFILE=work curl -fsSL https://raw.githubusercontent.com/z-alexanderr/iDK/main/setup.sh | bash
+IDK_VERSION=v0.5.1-no-mac-preview curl -fsSL https://raw.githubusercontent.com/z-alexanderr/iDK/main/setup.sh | bash
+```
+
+`IDK_VERSION` accepts any release tag, but only the pinned tag is checksum-verified; anything else prints a warning. `IDK_PROFILE` sets up a second, fully separate identity and account.
+
+</details>
+
+<details>
+<summary>Options: installing by hand instead</summary>
+
+The script is short and readable — [read it first](setup.sh) if you prefer. The manual equivalent:
+
+```sh
+gh release download v0.5.1-no-mac-preview -R z-alexanderr/iDK \
+  -p "imessage-cli-linux-x86_64-v0.5.1-no-mac-preview.tar.gz" -D ~/Downloads
+cd ~/Downloads && sha256sum imessage-cli-linux-x86_64-v0.5.1-no-mac-preview.tar.gz
+# expect fd2fa31f876ed8be6432826cb507c6173e5b9730f6ec641684b69e4e821cc683
+mkdir -p ~/idk && tar -xzf imessage-cli-linux-x86_64-v0.5.1-no-mac-preview.tar.gz -C ~/idk
+cd ~/idk && ./imessage setup
+```
+
+The tarball contains a top-level directory, so `--strip-components=1` is what the script uses to unpack flat.
+
+</details>
 <details>
 <summary>What setup downloads, and why</summary>
 
