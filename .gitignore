@@ -1,0 +1,19 @@
+# Build output, downloaded setup assets and per-user state are never committed.
+/bin/
+/target/
+/wheels/
+*.b64
+__pycache__/
+*.pyc
+.DS_Store
+
+# Profile state written by imessage setup/login. Anchored on purpose: the vendored
+# crates ship their own plist fixtures that the build reads at compile time.
+/hardware.plist
+/account.plist
+/push.plist
+/keystore.plist
+/id-cache.plist
+/identity.json
+/state.plist
+/login-credentials
