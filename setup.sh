@@ -44,8 +44,10 @@ for candidate in python3 python; do
 done
 [ -n "$PYTHON" ] || die "Python 3.10 or newer is required."
 
-"$PYTHON" -c 'import venv' 2>/dev/null \
-  || die "Python venv support is missing. Ubuntu/Debian: sudo apt install python3-venv"
+# `import venv` succeeds on images that ship the module without ensurepip
+# (Debian splits them: python3.12-venv), so test that pip can be seeded.
+"$PYTHON" -c 'import ensurepip' 2>/dev/null \
+  || die "Python venv support is missing (ensurepip). Ubuntu/Debian: sudo apt install python3-venv"
 
 missing=""
 for tool in curl tar 7z; do
@@ -53,6 +55,22 @@ for tool in curl tar 7z; do
 done
 if [ -n "$missing" ]; then
   die "missing tools:$missing. Ubuntu/Debian: sudo apt install curl p7zip-full"
+fi
+
+# The binary links these at load time. A minimal image can carry glibc and
+# zlib but not libatomic (Ubuntu ships it in libatomic1), which surfaces much
+# later as a cryptic loader error halfway through setup -- check now instead.
+[ -n "${LD_LIBRARY_PATH:-}" ] && warn "LD_LIBRARY_PATH is set; it can shadow the libraries below."
+missing_libs=""
+for lib in libatomic.so.1 libgcc_s.so.1 libm.so.6 libz.so.1 libc.so.6; do
+  "$PYTHON" -c 'import ctypes,sys
+try:
+    ctypes.CDLL(sys.argv[1])
+except OSError:
+    raise SystemExit(1)' "$lib" 2>/dev/null || missing_libs="$missing_libs $lib"
+done
+if [ -n "$missing_libs" ]; then
+  die "missing runtime libraries:$missing_libs. Ubuntu/Debian: sudo apt install libatomic1 libgcc-s1 zlib1g (minimal images often omit libatomic1)."
 fi
 
 # --- download ---------------------------------------------------------------
