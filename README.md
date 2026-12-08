@@ -62,6 +62,8 @@ sudo apt update
 sudo apt install python3 python3-venv libatomic1 libgcc-s1 zlib1g curl p7zip-full ca-certificates
 ```
 
+The script checks every one of those up front and names what's missing, so a bare container image or minimal cloud VM fails in the first second instead of halfway through setup. `libatomic1` and `python3-venv` are the two that minimal Ubuntu images most often omit.
+
 <details>
 <summary>Options: a different directory, profile, or version</summary>
 
