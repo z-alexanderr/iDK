@@ -87,7 +87,7 @@ python3 tools/build.py --activation-tests
 python3 tools/test-portable.py
 ```
 
-Set `LIBCLANG_PATH` if libclang is outside the system library search path. A first build needs network access for the locked Cargo registry dependencies. `tools/build.py` writes the stripped native executable to `bin/imessage-client`. The build does not provision an account or use an existing installation's state.
+Set `LIBCLANG_PATH` if libclang is outside the system library search path, and `BINDGEN_EXTRA_CLANG_ARGS` if the system C headers are not found automatically. The vendored `unicorn-engine-sys` build script shells out to `cmake`; if it is not on `PATH`, point `IMESSAGE_BUILD_ENV` at a Python environment that has it. A first build needs network access for the locked Cargo registry dependencies. The build is independent of the release tarball: this tree rebuilds against the vendored sources and the crates in `wheels/` are only needed for runtime setup, which downloads the Apple CoreADI asset itself — nothing private is committed, so a rebuild produces a functionally identical binary rather than a byte-identical one. `tools/build.py` writes the stripped native executable to `bin/imessage-client`. The build does not provision an account or use an existing installation's state.
 
 Activation signing uses generic Mac software constants and OpenSSL, without reading hardware or invoking an Apple runtime. The materialization command reproduces the bundled signer assets from pinned source. Native signature tests cover all ten signing identities.
 
