@@ -94,3 +94,12 @@ Activation signing uses generic Mac software constants and OpenSSL, without read
 The test suite uses generated/synthetic identities and temporary profiles. It verifies independent identity generation, persistence, encoded validation fields, private files, compatibility imports, profile locking, relocation to a path with spaces, and offline emulator installation/import. Container verification uses `tools/test.Dockerfile` with the release mounted read-only and the test container's network disabled. See `VERIFICATION.md` for the actual results and remaining live-account checks.
 
 Modern `pair-tetra`/PQ3 support is not added by this packaging work. This remains an unofficial experimental client, not an Apple-supported application.
+
+
+## License
+
+The original work in this repository — the `imessage` launcher, the native client in `src/`, the maintainer's patches and the tooling in `tools/` — is MIT licensed; see `LICENSE`.
+
+The vendored trees under `vendor/` keep their upstream licenses and are **not** relicensed by that grant. Several are copyleft and are compiled into the shipped binary: `vendor/nac-lab` (AGPL-3.0-only), `vendor/macadi` (GPL-2.0-only), `vendor/rustpush/third_party/apple-private-apis` (MPL-2.0) and `vendor/macos-activation-signer` (LGPL-2.1-or-later). Registry dependencies and their licenses are in `DEPENDENCIES.json`; provenance and attribution are in `NOTICE.md`.
+
+Redistributing the binary therefore carries those copyleft obligations. Publishing this repository under MIT does not remove them.
