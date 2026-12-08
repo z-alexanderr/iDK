@@ -1,6 +1,6 @@
 <div align="center">
 
-![iDK — iMessage on Linux, no Mac required](assets/hero.svg)
+<img src="assets/hero.png" alt="iDK — iMessage on Linux, no Mac required" width="1254">
 
 **I built a way to use iMessage from Linux without owning a Mac.**
 
