@@ -53,7 +53,9 @@ cd ~/.local/share/idk
 ./imessage handles
 ```
 
-You’ll need **x86_64 Linux with glibc 2.39+** (Ubuntu 24.04 baseline), **Python 3.10+** with `venv`, and the libraries below. Windows users can run an x86_64 Linux distribution under WSL2; native Windows, macOS and ARM Linux executables aren’t included.
+You’ll need **x86_64 Linux with glibc 2.39+** (Ubuntu 24.04 baseline), **Python 3.10+** with `venv`, and the libraries below. Windows users can run an x86_64 Linux distribution under WSL2.
+
+**ARM64 is not supported.** This isn’t just a packaging gap: the activation path runs Apple’s x86-64 CoreADI framework inside Unicorn with only the x86 backend compiled in, and one dependency needs x86-64 assembly that has no ARM equivalent here. Porting it means reworking that layer and re-verifying activation, not swapping a build target. On an ARM machine, run an x86_64 VM.
 
 ```sh
 sudo apt update
