@@ -125,6 +125,25 @@ if [ -n "$missing" ]; then
 fi
 step "curl, tar, 7z"
 
+# The build targets glibc 2.39 (Ubuntu 24.04). An older distro ships a loader
+# that rejects the binary outright, so check the version before downloading.
+glibc=$("$PYTHON" -c 'import os
+try:
+    print(".".join(str(x) for x in os.confstr("CS_GNU_LIBC_VERSION").split()[1].split(".")))
+except Exception:
+    print("")' 2>/dev/null)
+[ -n "$glibc" ] || glibc=$(getconf GNU_LIBC_VERSION 2>/dev/null | awk '{print $2}')
+if [ -n "$glibc" ]; then
+  # shellcheck disable=SC2016
+  "$PYTHON" -c 'import sys
+major, minor = (int(x) for x in sys.argv[1].split(".")[:2])
+raise SystemExit(0 if (major, minor) >= (2, 39) else 1)' "$glibc" \
+    || die "glibc $glibc is too old; this build needs 2.39 or newer (Ubuntu 24.04+, Debian 13+). On an older release, run an Ubuntu 24.04 container or VM."
+  step "glibc $glibc"
+else
+  warn "could not determine the glibc version; the build needs 2.39 or newer."
+fi
+
 # The binary links these at load time. Minimal images can ship glibc and zlib
 # but not libatomic, which surfaces later as a cryptic loader error.
 [ -n "${LD_LIBRARY_PATH:-}" ] && warn "LD_LIBRARY_PATH is set; it can shadow the libraries below."
