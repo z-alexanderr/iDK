@@ -36,6 +36,8 @@ Three Android-specific fixes live in `build.sh`, all forced by the NDK rather th
 
 ## Install (inside Termux)
 
+The prebuilt tarball is attached to the [v0.5.1 release](https://github.com/z-alexanderr/iDK/releases/tag/v0.5.1-no-mac-preview) as `imessage-cli-android-arm64.tar.gz`, or produce it yourself with `android/build.sh`.
+
 ```sh
 pkg install python clang curl p7zip
 tar -xzf imessage-cli-android-arm64.tar.gz
