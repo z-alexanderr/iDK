@@ -213,6 +213,22 @@ You’ll need Rust/Cargo, a C/C++ toolchain, CMake, Clang/libclang, Protobuf/pro
 
 The workspace root is `vendor/rustpush`, not the repository root. `tools/build.py` handles that for you.
 
+## Android (Termux, arm64)
+
+There is a second client target for `aarch64-linux-android`, built to run inside Termux. The Linux
+files above are unchanged by it — same launcher, same binary, same installer.
+
+**It builds; it has not been run on a phone yet.** The whole dependency graph, including the
+CoreADI emulation through libunicorn, cross-compiles and links against NDK r27c. Login and messaging
+on Android are unverified because I had no device to test on.
+
+```sh
+ANDROID_NDK=~/ndk/android-ndk-r27c ./android/build.sh
+```
+
+See [`android/README.md`](android/README.md) for the Termux install steps, the three NDK workarounds
+the build needs, and what is deliberately out of scope.
+
 <details>
 <summary><strong>Release history</strong></summary>
 
